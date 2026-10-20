@@ -20,7 +20,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "git@gitlab.com:craffert0/swiftutil.git",
-            .upToNextMajor(from: "1.0.0")
+            .upToNextMajor(from: "2.0.0")
         ),
     ],
 
@@ -45,6 +45,7 @@ let package = Package(
                 .process("Checklists/S222245597.json"),
                 .process("Checklists/S273904108.json"),
                 .process("Others/SampleRegionData.json"),
+                .process("Others/FakeObservations.json"),
                 .process("../../../eBirdAlert/Assets/regions.csv"),
                 .process("../../../eBirdAlert/Assets/taxonomy.csv"),
             ]

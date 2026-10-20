@@ -7,14 +7,20 @@ extension eBirdRecentObservation: @retroactive Identifiable {
     public var id: String { "\(speciesCode).\(locId)" }
 }
 
-extension eBirdRecentObservation: ObservationSortable {
+extension eBirdRecentObservation: @retroactive Equatable {
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
+extension eBirdRecentObservation: @retroactive ObservationSortable {
     var taxon: Taxon? { Taxonomy.global.find(for: speciesCode) }
 
-    var taxonOrder: Double {
+    public var taxonOrder: Double {
         taxon?.taxonOrder ?? 9_999_999
     }
 
-    var family: eBirdFamily {
+    public var family: eBirdFamily {
         taxon?.familyCode ?? .unknown
     }
 }
@@ -30,3 +36,5 @@ extension eBirdRecentObservation: eBirdObservationProtocol {
         locationPrivate ? nil : locId
     }
 }
+
+extension eBirdRecentObservation: MergedContentProtocol {}

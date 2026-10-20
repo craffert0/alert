@@ -5,11 +5,12 @@ import Schema
 import SwiftUI
 
 struct eBirdObservationView: View {
-    @State var e: eBirdObservationProtocol
-    @State var checklist: Checklist
-    @State var showChecklist: Bool = false
-    @State var showSpecies: Bool = false
-    @State var showPhotos: Bool = false
+    let e: eBirdObservationProtocol
+    let checklist: Checklist
+    @State private var showChecklist: Bool = false
+    @State private var showSpecies: Bool = false
+    @State private var showVideos: Bool = false
+    @State private var showPhotos: Bool = false
 
     init(_ e: eBirdObservationProtocol,
          in checklist: Checklist)
@@ -25,7 +26,10 @@ struct eBirdObservationView: View {
             userView
             LocationButton(location: e)
             speciesView
-            if let hasMedia = obs?.hasMedia, hasMedia {
+            if obs?.hasVideos ?? false {
+                videosView
+            }
+            if obs?.hasPhotos ?? false {
                 photosView
             }
             if case let .value(actual) = checklist.status {
@@ -34,16 +38,16 @@ struct eBirdObservationView: View {
                 topCommentsView
             }
         }
-        .navigationTitle(e.obsDt.eBirdFormatted)
+        .navigationTitle(checklist.formattedDates)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder
     private var topCommentsView: some View {
         if let comments = obs?.comments {
-            Text(comments)
+            Text(eBird: comments)
                 .textSelection(.enabled)
-                .padding()
+                .padding(.horizontal)
         }
     }
 
@@ -51,7 +55,7 @@ struct eBirdObservationView: View {
         Button(checklist.userDisplayName ?? "Checklist") {
             showChecklist = true
         }.sheet(isPresented: $showChecklist) {
-            SafariView(code: checklist.id, site: .checklist)
+            SafariView(site: .checklist(checklist.id))
         }
     }
 
@@ -59,7 +63,7 @@ struct eBirdObservationView: View {
         Button("\(e.howMany ?? 1) \(e.comName)") {
             showSpecies = true
         }.sheet(isPresented: $showSpecies) {
-            SafariView(code: e.speciesCode, site: .ebird)
+            SafariView(site: .ebird(e.speciesCode))
         }
     }
 
@@ -67,7 +71,17 @@ struct eBirdObservationView: View {
         Button("📸 photos 📸") {
             showPhotos = true
         }.sheet(isPresented: $showPhotos) {
-            SafariView(code: checklist.id, site: .photos)
+            SafariView(site: .photos(checklist.id,
+                                     species: e.speciesCode))
+        }
+    }
+
+    private var videosView: some View {
+        Button("📹 videos 📹") {
+            showVideos = true
+        }.sheet(isPresented: $showVideos) {
+            SafariView(site: .videos(checklist.id,
+                                     species: e.speciesCode))
         }
     }
 
@@ -81,9 +95,9 @@ struct eBirdObservationView: View {
             }.frame(maxWidth: .infinity, alignment: .center)
 
             if let comments = actual.comments {
-                Text(comments)
+                Text(eBird: comments)
                     .textSelection(.enabled)
-                    .padding()
+                    .padding(.horizontal)
             }
             ForEach(
                 actual.obs.compactMap {
@@ -94,7 +108,7 @@ struct eBirdObservationView: View {
             }
         }
         .refreshable {
-            await checklist.refresh()
+            await checklist.refresh(timeZone: e.timeZone)
         }
     }
 
@@ -107,12 +121,12 @@ struct eBirdObservationView: View {
                 Button("\(obs.howManyStr ?? "1") \(obs.printableName)") {
                     showSpecies = true
                 }.sheet(isPresented: $showSpecies) {
-                    SafariView(code: obs.speciesCode, site: .ebird)
+                    SafariView(site: .ebird(obs.speciesCode))
                 }
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
                 if let c = obs.comments {
-                    Text(c)
+                    Text(eBird: c)
                         .textSelection(.enabled)
                         .padding([.horizontal])
                 }
@@ -124,7 +138,7 @@ struct eBirdObservationView: View {
 #Preview {
     NavigationStack {
         eBirdObservationView(
-            eBirdObservation.fake,
+            eBirdObservation(fake: "maghum1"),
             in: Checklist(for: "fake",
                           date: Date.now,
                           status: .value(checklist: .fake))

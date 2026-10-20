@@ -1,35 +1,31 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2025 Colin Rafferty <colin@rafferty.net>
 
-import Schema
 import SwiftData
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var preferences = PreferencesModel.global
-    @Environment(\.eBirdNotable)
-    var notableProvider: NotableObservationsProvider?
-    @Environment(\.eBirdAll)
-    var recentObservationsProvider: RecentObservationsProvider?
+    @State var mergedModel: MergedModel
     @State private var selectedTab: TabKind = .rarities
     private let center = NotificationCenter.default
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            NotableObservationsView(provider: notableProvider!)
+            NotablesView()
                 .tabItem {
-                    Label("Rarities", systemImage: "environments.circle")
+                    Label("Rarities", systemImage: "bird")
                 }
                 .tag(TabKind.rarities)
 
-            RecentObservationsView(provider: recentObservationsProvider!)
-                .tabItem { Label("Locals", systemImage: "bird.circle") }
+            LocalsView()
+                .tabItem { Label("Locals", systemImage: "globe") }
                 .tag(TabKind.locals)
 
             if preferences.debugMode {
                 DebugView()
                     .tabItem {
-                        Label("Debug", systemImage: "ladybug.circle.fill")
+                        Label("Debug", systemImage: "ladybug")
                     }
                     .tag(TabKind.debug)
             }
@@ -41,28 +37,11 @@ struct ContentView: View {
         .onReceive(center.publisher(for: .navigateToTab)) { notification in
             if let tab = notification.object as? TabKind {
                 selectedTab = tab
-                Task { @MainActor in
-                    switch tab {
-                    case .rarities: try? await notableProvider?.refresh()
-                    case .locals: try? await recentObservationsProvider?.refresh()
-                    default: break
-                    }
-                }
             }
         }
+        .alert(isPresented: $mergedModel.showError, error: mergedModel.error) { _ in
+        } message: { e in
+            e.view
+        }
     }
-}
-
-#Preview {
-    let locationService: LocationService =
-        FixedLocationService(latitude: 41, longitude: -74)
-    let client = FakeObservationsClient(observations: .fake)
-    let provider =
-        NotableObservationsProvider(client: client,
-                                    checklistDataService: FakeChecklistDataService(),
-                                    locationService: locationService)
-    ContentView()
-        .modelContainer(for: Checklist.self, inMemory: true)
-        .environment(locationService)
-        .environment(\.eBirdNotable, provider)
 }

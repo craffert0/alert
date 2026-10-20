@@ -8,32 +8,19 @@ import URLNetwork
 
 private let kMaxRegions = 384
 
-private extension eBirdRegionInfo {
-    var marker: some MapContent {
-        Marker(result, coordinate: coordinate.location).tag(code)
-    }
-}
-
-private extension eBirdRegionInfo.Bounds {
-    func box(fancy: Bool = true) -> some MapContent {
-        MapPolyline(coordinates: diamond.locations)
-            .stroke(fancy ? .primary : .secondary,
-                    lineWidth: fancy ? 5 : 2)
-    }
-}
-
 struct LocalRegionView: View {
     var regionService: any eBirdRegionService
+    @State var slice: RangePreferenceSlice
+
     @Environment(LocationService.self) var locationService
     @State var position: MapCameraPosition = .automatic
     @State var regions: [eBirdRegionInfo] = []
     @State var showError: Bool = false
     @State var error: eBirdServiceError? = nil
-    @ObservedObject var preferences = PreferencesModel.global
 
     var body: some View {
         VStack {
-            Text(title)
+            titleView
             mapView
         }
         .task { load() }
@@ -41,15 +28,15 @@ struct LocalRegionView: View {
     }
 
     private var mapView: some View {
-        Map(position: $position, selection: preferences.$regionCode) {
+        Map(position: $position, selection: $slice.regionCode) {
             UserAnnotation()
             if regions.count < kMaxRegions {
                 ForEach(regions) { info in
                     info.marker
-                    info.bounds?.box(fancy: info.code == preferences.regionCode)
+                    info.bounds?.box(fancy: info.code == slice.regionCode)
                 }
             } else if let info = regions.first(
-                where: { $0.code == preferences.regionCode }
+                where: { $0.code == slice.regionCode }
             ) {
                 info.marker
                 info.bounds?.box()
@@ -63,24 +50,17 @@ struct LocalRegionView: View {
         }
     }
 
-    private var title: String {
-        if let regionCode = preferences.regionCode,
+    @ViewBuilder
+    private var titleView: some View {
+        if let regionCode = slice.regionCode,
            let info = regions.first(where: { $0.code == regionCode })
         {
-            info.result
+            info.nameView
         } else if regions.isEmpty {
-            "loading regions..."
+            Text("loading regions...")
         } else {
-            "Search current county"
+            Text("Search current county")
         }
-    }
-
-    private func box(for bounds: eBirdRegionInfo.Bounds,
-                     with selected: Bool) -> some MapContent
-    {
-        MapPolyline(coordinates: bounds.diamond.locations)
-            .stroke(selected ? .primary : .secondary,
-                    lineWidth: selected ? 5 : 2)
     }
 
     private func load() {
@@ -109,7 +89,7 @@ struct LocalRegionView: View {
         let regions =
             regionService.getRegions(at: location,
                                      around: span)
-        if let code = preferences.regionCode,
+        if let code = slice.regionCode,
            !regions.contains(where: { $0.code == code }),
            let region = regionService.getInfo(for: code)
         {

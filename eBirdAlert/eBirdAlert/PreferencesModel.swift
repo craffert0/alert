@@ -31,28 +31,7 @@ extension PreferencesModel {
     func range(for location: Coordinate?,
                with service: eBirdRegionService) throws -> RangeType
     {
-        switch rangeOption {
-        case .radius:
-            guard let location else { throw eBirdServiceError.noLocation }
-            return .radius(CircleModel(location: location,
-                                       radius: distValue,
-                                       units: distUnits))
-        case .region:
-            if let regionCode {
-                guard let info = service.getInfo(for: regionCode) else {
-                    throw eBirdServiceError.noRegion(regionCode: regionCode)
-                }
-                return .region(info)
-            } else {
-                guard let location else {
-                    throw eBirdServiceError.noLocation
-                }
-                guard let region = service.getRegion(at: location) else {
-                    throw eBirdServiceError.noLocationRegion
-                }
-                return .region(region)
-            }
-        }
+        try lookupOption.range(for: location, with: service)
     }
 
     var notificationType: NotificationType {
@@ -65,6 +44,64 @@ extension PreferencesModel {
             .server(userToken, deviceToken)
         } else {
             .local
+        }
+    }
+}
+
+extension PreferencesModel {
+    var lookupOption: LookupOption {
+        get {
+            .init(range: rangeValue, daysBack: daysBack)
+        }
+        set {
+            rangeValue = newValue.range
+            daysBack = newValue.daysBack
+        }
+    }
+
+    private var rangeValue: LookupOption.RangeValue {
+        get {
+            switch rangeOption {
+            case .radius: .radius(distValue, distUnits)
+            case .region: .region(regionCode)
+            }
+        }
+        set {
+            switch newValue {
+            case let .radius(distance, units):
+                rangeOption = .radius
+                distValue = distance
+                distUnits = units
+            case let .region(code):
+                rangeOption = .region
+                regionCode = code
+            }
+        }
+    }
+
+    func mapURL(lat: any StringProtocol,
+                lng: any StringProtocol,
+                locName: String? = nil)
+        -> String
+    {
+        let latlng = "\(lat),\(lng)"
+
+        return switch mapType {
+        case .apple:
+            if let key = directionsType.appleDirectionsKey {
+                "https://maps.apple.com/directions?destination=\(latlng)&mode=\(key)"
+            } else if let name = locName?.encoded, !name.isEmpty {
+                "https://maps.apple.com/place?coordinate=\(latlng)&name=\(name)"
+            } else {
+                "https://maps.apple.com/place?coordinate=\(latlng)"
+            }
+        case .google:
+            // https://developers.google.com/maps/documentation/urls/ios-urlscheme
+            if let key = directionsType.googleDirectionsKey {
+                "comgooglemaps://?daddr=\(latlng)&directionsmode=\(key)"
+            } else {
+                "https://www.google.com/maps/place/\(latlng)/@\(latlng),17z"
+            }
         }
     }
 }

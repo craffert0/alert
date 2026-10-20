@@ -3,7 +3,7 @@
 
 import Foundation
 
-public struct eBirdObservation: Codable, Sendable {
+public struct eBirdObservation: Sendable {
     public let speciesCode: String
     public let comName: String
     public let sciName: String
@@ -23,14 +23,44 @@ public struct eBirdObservation: Codable, Sendable {
     // public let subnational1Name: String
     // public let countryCode: String
     // public let countryName: String
-    public let userDisplayName: String
+    // public let userDisplayName: String
     public let obsId: String
-    public let checklistId: String
+    // public let checklistId: String
     // public let presenceNoted: Bool
-    public let hasComments: Bool
-    public let firstName: String
-    public let lastName: String
-    public let hasRichMedia: Bool
+    // public let hasComments: Bool
+    // public let firstName: String
+    // public let lastName: String
+    // public let hasRichMedia: Bool
+    public let timeZone: TimeZone
+}
+
+public extension eBirdObservation {
+    init(dto: eBirdObservationDTO,
+         timeZone: TimeZone)
+    {
+        speciesCode = dto.speciesCode
+        comName = dto.comName
+        sciName = dto.sciName
+        locId = dto.locId
+        locName = dto.locName
+        obsDt = dto.obsDt.asDate(in: timeZone) ?? .now
+        howMany = dto.howMany
+        lat = dto.lat
+        lng = dto.lng
+        locationPrivate = dto.locationPrivate
+        subId = dto.subId
+        obsId = dto.obsId
+        self.timeZone = timeZone
+    }
+}
+
+public extension [eBirdObservation] {
+    static func from(dtos: [eBirdObservationDTO],
+                     in timeZone: TimeZone)
+        -> [eBirdObservation]
+    {
+        dtos.map { .init(dto: $0, timeZone: timeZone) }
+    }
 }
 
 extension eBirdObservation: Identifiable {
@@ -49,7 +79,7 @@ public extension eBirdObservation {
             speciesCode: speciesCode,
             comName: "f-\(speciesCode)",
             sciName: "Specious Reasoning",
-            locId: "backyard",
+            locId: "L285884",
             locName: "My Backyard",
             obsDt: Date.now,
             howMany: 4,
@@ -59,20 +89,24 @@ public extension eBirdObservation {
             locationPrivate: false,
             subId: "subid",
 
-            userDisplayName: "Barack Obama",
+            // userDisplayName: "Barack Obama",
             obsId: "obsid",
-            checklistId: "checklistis",
+            // checklistId: "checklistis",
 
-            hasComments: true,
-            firstName: "Barack",
-            lastName: "Obama",
-            hasRichMedia: false
+            // hasComments: true,
+            // firstName: "Barack",
+            // lastName: "Obama",
+            // hasRichMedia: false
+            timeZone: .current
         )
     }
 
     static let fake = eBirdObservation(fake: "species")
 }
 
+extension eBirdObservation: Encodable {}
+
 public extension [eBirdObservation] {
+    // periphery:ignore - used in #Preview
     static let fake = [eBirdObservation.fake]
 }

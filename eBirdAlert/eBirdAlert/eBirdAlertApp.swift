@@ -12,14 +12,15 @@ struct eBirdAlertApp: App {
     let modelContainer: ModelContainer
     @State var swiftDataService: SwiftDataService
     @State var locationService: LocationService
-    @State var notableProvider: NotableObservationsProvider
-    @State var recentProvider: RecentObservationsProvider
+    @State var mergedModel: MergedModel
     let notificationService = NotificationService()
     let refreshService: RefreshService
 
     init() {
+        String.markdownProtocol = PreferencesStringMarkdown()
+
         let modelContainer =
-            try! ModelContainer(for: Checklist.self, DebugLine.self)
+            try! ModelContainer(for: Schema(SchemaV1.models))
         let client = NotableObservationsClient(service: URLSession.shared)
         let swiftDataService =
             SwiftDataService(modelContext: modelContainer.mainContext)
@@ -37,6 +38,10 @@ struct eBirdAlertApp: App {
                 locationService: locationService
             )
 
+        let mergedModel = MergedModel(locationService: locationService,
+                                      notableProvider: notableProvider,
+                                      recentProvider: recentProvider)
+
         let refreshService =
             RefreshService(notificationService: notificationService,
                            notableProvider: notableProvider)
@@ -44,9 +49,8 @@ struct eBirdAlertApp: App {
         self.modelContainer = modelContainer
         self.swiftDataService = swiftDataService
         self.locationService = locationService
-        self.notableProvider = notableProvider
-        self.recentProvider = recentProvider
         self.refreshService = refreshService
+        self.mergedModel = mergedModel
 
         Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in
             swiftDataService.garbageCollect(daysBack: 8)
@@ -55,13 +59,12 @@ struct eBirdAlertApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(mergedModel: mergedModel)
                 .modelContainer(modelContainer)
                 .environment(swiftDataService)
                 .environment(locationService)
                 .environment(notificationService)
-                .environment(\.eBirdNotable, notableProvider)
-                .environment(\.eBirdAll, recentProvider)
+                .environment(mergedModel)
         }
         .backgroundTask(.appRefresh(id: .refreshCounter)) {
             try? await refreshService.refresh()

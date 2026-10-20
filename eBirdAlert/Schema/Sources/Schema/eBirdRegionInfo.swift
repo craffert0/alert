@@ -11,6 +11,7 @@ public final class eBirdRegionInfo: Codable, Sendable {
     public let longitude: Double
     public let latitude: Double
     public let subregionCodes: [String]?
+    public weak let parent: eBirdRegionInfo?
 
     public struct Bounds: Codable, Sendable {
         public let minX: Double
@@ -26,7 +27,8 @@ public final class eBirdRegionInfo: Codable, Sendable {
         type: eBirdRegionType,
         longitude: Double = 0.0,
         latitude: Double = 0.0,
-        subregionCodes: [String]? = nil
+        subregionCodes: [String]? = nil,
+        parent: eBirdRegionInfo? = nil
     ) {
         self.bounds = bounds
         self.result = result
@@ -35,6 +37,7 @@ public final class eBirdRegionInfo: Codable, Sendable {
         self.longitude = longitude
         self.latitude = latitude
         self.subregionCodes = subregionCodes
+        self.parent = parent
     }
 }
 
@@ -91,5 +94,25 @@ public extension eBirdRegionInfo {
             bounds.maxX <= lng + dLng &&
             lat - dLat <= bounds.minY &&
             bounds.maxY <= lat + dLat
+    }
+}
+
+private extension eBirdRegionInfo {
+    func subName(of child: eBirdRegionInfo) -> String {
+        String(child.result.prefix(child.result.count - (2 + result.count)))
+    }
+}
+
+public extension eBirdRegionInfo {
+    var grandParent: eBirdRegionInfo? { parent?.parent }
+
+    var fullName: String { result }
+
+    var regionalName: String {
+        grandParent?.subName(of: self) ?? parent?.subName(of: self) ?? result
+    }
+
+    var shortName: String {
+        parent?.subName(of: self) ?? result
     }
 }

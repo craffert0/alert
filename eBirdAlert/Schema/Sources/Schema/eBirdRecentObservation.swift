@@ -3,7 +3,7 @@
 
 import Foundation
 
-public struct eBirdRecentObservation: Codable, Sendable {
+public struct eBirdRecentObservation: Sendable {
     public let speciesCode: String
     public let comName: String
     public let sciName: String
@@ -17,6 +17,35 @@ public struct eBirdRecentObservation: Codable, Sendable {
     // public let obsReviewed: Bool
     public let locationPrivate: Bool
     public let subId: String
+    public let timeZone: TimeZone
+}
+
+public extension eBirdRecentObservation {
+    init(dto: eBirdRecentObservationDTO,
+         timeZone: TimeZone)
+    {
+        speciesCode = dto.speciesCode
+        comName = dto.comName
+        sciName = dto.sciName
+        locId = dto.locId
+        locName = dto.locName
+        obsDt = dto.obsDt.asDate(in: timeZone) ?? .now
+        howMany = dto.howMany
+        lat = dto.lat
+        lng = dto.lng
+        locationPrivate = dto.locationPrivate
+        subId = dto.subId
+        self.timeZone = timeZone
+    }
+}
+
+public extension [eBirdRecentObservation] {
+    static func from(dtos: [eBirdRecentObservationDTO],
+                     in timeZone: TimeZone)
+        -> [eBirdRecentObservation]
+    {
+        dtos.map { .init(dto: $0, timeZone: timeZone) }
+    }
 }
 
 public extension eBirdRecentObservation {
@@ -32,10 +61,12 @@ public extension eBirdRecentObservation {
         lng: -74.0,
 
         locationPrivate: false,
-        subId: "subid"
+        subId: "subid",
+        timeZone: .current
     )
 }
 
 public extension [eBirdRecentObservation] {
+    // periphery:ignore - used in #Preview
     static let fake = [eBirdRecentObservation.fake]
 }

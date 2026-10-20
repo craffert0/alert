@@ -3,19 +3,25 @@
 
 import MapKit
 import Schema
+import SwiftUI
 
 extension eBirdRegionInfo {
-    var coordinate: Coordinate {
-        Coordinate(latitude: latitude, longitude: longitude)
+    var marker: some MapContent {
+        Marker(regionalName, coordinate: coordinate.location).tag(code)
     }
 
-    /** return square of the distance */
-    func distance2(_ location: Coordinate) -> Double? {
-        bounds?.distance2(location)
+    var coordinate: Coordinate {
+        Coordinate(latitude: latitude, longitude: longitude)
     }
 }
 
 extension eBirdRegionInfo.Bounds {
+    func box(fancy: Bool = true) -> some MapContent {
+        MapPolyline(coordinates: diamond.locations)
+            .stroke(fancy ? .primary : .secondary,
+                    lineWidth: fancy ? 5 : 2)
+    }
+
     var diamond: [Coordinate] {
         let dX = maxX - minX
         let lX = minX + dX / 4
@@ -34,13 +40,5 @@ extension eBirdRegionInfo.Bounds {
             Coordinate(latitude: hY, longitude: minX),
             Coordinate(latitude: maxY, longitude: lX),
         ]
-    }
-
-    /** return square of the shortest distance from c to self */
-    func distance2(_ c: Coordinate) -> Double {
-        // https://stackoverflow.com/a/18157551
-        let dx = max(minX - c.longitude, 0, c.longitude - maxX)
-        let dy = max(minY - c.latitude, 0, c.latitude - maxY)
-        return dx * dx + dy * dy
     }
 }

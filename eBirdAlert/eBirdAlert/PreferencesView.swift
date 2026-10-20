@@ -3,12 +3,12 @@
 
 import Schema
 import SwiftUI
+import SwiftUIUtil
 
 struct PreferencesView: View {
     @ObservedObject var preferences = PreferencesModel.global
     @State var daysBack: Double = .init(PreferencesModel.global.daysBack)
     @State var showLicense: Bool = false
-    private let service: eBirdRegionService = FixedRegionService.global
 
     private var githubMarkdown =
         "[git@github.com:craffert0/alert]" +
@@ -62,7 +62,7 @@ struct PreferencesView: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
             .sheet(isPresented: $showLicense) {
-                LicenseView(model: LicenseModel())
+                LicenseView(model: .gplV2)
             }
 
             Text(

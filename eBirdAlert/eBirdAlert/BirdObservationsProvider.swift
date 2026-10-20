@@ -14,21 +14,17 @@ class BirdObservationsProvider {
          locationService: LocationService)
     {
         provider = ObservationsProvider(locationService: locationService) { range, daysBack in
-            try await URLSession.shared.getBird(in: range,
-                                                back: daysBack,
-                                                for: speciesCode)
+            try await eBirdServiceGlobal.getBird(in: range,
+                                                 back: daysBack,
+                                                 for: speciesCode)
         }
     }
 
-    func load() async throws {
-        try await provider.load()
+    func load(option: LookupOption) async throws {
+        try await provider.load(option: option)
     }
 
     func refresh() async throws {
         try await provider.refresh()
     }
-}
-
-extension BirdObservationsProvider: ObservationsProviderProtocol {
-    var isEmpty: Bool { observations.isEmpty }
 }
