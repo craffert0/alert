@@ -59,7 +59,7 @@ struct RangePreferenceView: View {
     }
 
     private var locationView: some View {
-        LocationPreferenceView(slice: slice)
+        LocationPreferenceView(model: .init(slice: slice))
     }
 }
 
