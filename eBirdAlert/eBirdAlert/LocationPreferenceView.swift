@@ -5,6 +5,7 @@ import MapKit
 import SwiftUI
 
 struct LocationPreferenceView: View {
+    @Environment(\.poiService) private var poiService
     @State var slice: RangePreferenceSlice
     @State private var locationName: String? = nil
 
@@ -23,7 +24,7 @@ struct LocationPreferenceView: View {
         Text(locationName ?? slice.location.prettyString)
             .task {
                 do {
-                    locationName = try await slice.location.bestName()
+                    locationName = try await poiService.getBestName(coordinate: slice.location)
                 } catch {}
             }
     }
@@ -57,6 +58,19 @@ struct LocationPreferenceView: View {
                                             location: .init(latitude: 40.67,
                                                             longitude: -73.97)))
     }
+    .environment(\.poiService, MockPointOfInterestService())
+}
+
+#Preview("named") {
+    VStack {
+        LocationPreferenceView(
+            slice: .init(rangeOption: .location,
+                         distValue: 1.3,
+                         location: .init(latitude: 40.67,
+                                         longitude: -73.97))
+        )
+    }
+    .environment(\.poiService, MockPointOfInterestService(result: "Smitty's"))
 }
 
 #Preview("null") {
@@ -64,4 +78,5 @@ struct LocationPreferenceView: View {
         LocationPreferenceView(slice: .init(rangeOption: .location,
                                             distValue: 1.3))
     }
+    .environment(\.poiService, MockPointOfInterestService())
 }

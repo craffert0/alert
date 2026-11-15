@@ -18,19 +18,6 @@ public extension Coordinate {
     var prettyString: String {
         "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
     }
-
-    func bestName() async throws -> String? {
-        try await
-            MKLocalSearch(
-                request: MKLocalPointsOfInterestRequest(
-                    center: location,
-                    radius: 40 // meters
-                )
-            ).start()
-            .mapItems
-            .compactMap(\.name)
-            .first
-    }
 }
 
 public extension [Coordinate] {

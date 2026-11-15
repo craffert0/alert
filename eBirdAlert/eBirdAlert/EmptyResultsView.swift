@@ -6,6 +6,7 @@ import SwiftUI
 
 struct EmptyResultsView: View {
     @Environment(LocationService.self) var locationService
+    @Environment(\.poiService) private var poiService
     @ObservedObject var preferences = PreferencesModel.global
     @State var range: RangeType?
     @State var locationName: String?
@@ -58,7 +59,7 @@ struct EmptyResultsView: View {
         }
         .task {
             do {
-                locationName = try await circle.location.bestName()
+                locationName = try await poiService.getBestName(coordinate: circle.location)
             } catch {}
         }
     }
