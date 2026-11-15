@@ -69,7 +69,7 @@ final class LocationPreferencesModel {
         if everPositionedByUser {
             foundLocationName = nil
             userCenter = updateContext.region.center
-            userRadius = 0.4 * width(updateContext: updateContext)
+            userRadius = 0.4 * updateContext.width
         }
         moving = true
     }
@@ -77,7 +77,7 @@ final class LocationPreferencesModel {
     func updateDone(_ updateContext: MapCameraUpdateContext) {
         if everPositionedByUser, moving {
             slice.location = .init(from: updateContext.region.center)
-            slice.distValue = slice.distUnits.fromKilometers(0.4 * width(updateContext: updateContext) / 1000)
+            slice.distValue = slice.distUnits.fromMeters(0.4 * updateContext.width)
             Task { @MainActor in
                 await findLocationName()
             }
@@ -92,10 +92,4 @@ final class LocationPreferencesModel {
             foundLocationName = try await poiService?.getBestName(coordinate: slice.location)
         } catch {}
     }
-}
-
-private func width(updateContext: MapCameraUpdateContext) -> Double {
-    let width = updateContext.region.width
-    let height = updateContext.region.height
-    return height == 0.0 ? width : min(width, height)
 }

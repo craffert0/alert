@@ -8,6 +8,10 @@ public extension DistanceUnits {
         1000 * asKilometers(value)
     }
 
+    func fromMeters(_ value: Double) -> Double {
+        fromKilometers(value / 1000)
+    }
+
     // periphery:ignore - just for fun
     func asFeet(_ value: Double) -> Double {
         5280 * asMiles(value)
