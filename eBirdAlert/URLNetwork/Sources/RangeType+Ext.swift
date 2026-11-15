@@ -53,6 +53,16 @@ extension RangeType {
                 ),
                 withLocation: circle.location
             )
+
+        case let .location(circle):
+            URLRequest(
+                eBirdPath: "data/obs/geo/recent/notable",
+                queryItems: queryItems(
+                    back: daysBack,
+                    and: circle.queryItem(maxRadius: .maxNotableDistance)
+                ),
+                withLocation: circle.location
+            )
         }
     }
 
@@ -65,6 +75,16 @@ extension RangeType {
             )
 
         case let .radius(circle):
+            URLRequest(
+                eBirdPath: "data/obs/geo/recent",
+                queryItems: queryItems(
+                    back: daysBack,
+                    and: circle.queryItem(maxRadius: .maxLocalDistance)
+                ),
+                withLocation: circle.location
+            )
+
+        case let .location(circle):
             URLRequest(
                 eBirdPath: "data/obs/geo/recent",
                 queryItems: queryItems(
@@ -86,6 +106,15 @@ extension RangeType {
                 queryItems: queryItems(back: daysBack)
             )
         case let .radius(circle):
+            URLRequest(
+                eBirdPath: "data/obs/geo/recent/\(speciesCode)",
+                queryItems: queryItems(
+                    back: daysBack,
+                    and: circle.queryItem(maxRadius: .maxLocalDistance)
+                ),
+                withLocation: circle.location
+            )
+        case let .location(circle):
             URLRequest(
                 eBirdPath: "data/obs/geo/recent/\(speciesCode)",
                 queryItems: queryItems(

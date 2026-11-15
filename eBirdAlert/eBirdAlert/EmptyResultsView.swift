@@ -8,6 +8,7 @@ struct EmptyResultsView: View {
     @Environment(LocationService.self) var locationService
     @ObservedObject var preferences = PreferencesModel.global
     @State var range: RangeType?
+    @State var locationName: String?
 
     let name: String
 
@@ -19,6 +20,8 @@ struct EmptyResultsView: View {
                     infoView(info)
                 case let .radius(circle):
                     circleView(circle)
+                case let .location(circle):
+                    locationView(circle)
                 }
             } else {
                 noRegionView
@@ -42,6 +45,21 @@ struct EmptyResultsView: View {
                 + " "
                 + circle.units.rawValue)
             bigText("Consider expanding your range in your Settings.")
+        }
+    }
+
+    private func locationView(_ circle: CircleModel) -> some View {
+        Form {
+            daysBack("within " + circle.radius.formatted(.eBirdFormat)
+                + " "
+                + circle.units.rawValue
+                + " of " + (locationName ?? circle.location.prettyString))
+            bigText("Consider expanding your range in your Settings.")
+        }
+        .task {
+            do {
+                locationName = try await circle.location.bestName()
+            } catch {}
         }
     }
 

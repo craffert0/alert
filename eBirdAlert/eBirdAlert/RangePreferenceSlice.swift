@@ -10,12 +10,14 @@ class RangePreferenceSlice {
     var distValue: Double
     var distUnits: DistanceUnits
     var regionCode: String?
+    var location: Coordinate
 
     init(from model: PreferencesModel) {
         rangeOption = model.rangeOption
         distValue = model.distValue
         distUnits = model.distUnits
         regionCode = model.regionCode
+        location = model.location
     }
 
     func update(from model: PreferencesModel) {
@@ -23,6 +25,7 @@ class RangePreferenceSlice {
         distValue = model.distValue
         distUnits = model.distUnits
         regionCode = model.regionCode
+        location = model.location
     }
 }
 
@@ -32,5 +35,6 @@ extension RangePreferenceSlice {
         model.distValue = distValue
         model.distUnits = distUnits
         model.regionCode = regionCode
+        model.location = location
     }
 }

@@ -14,6 +14,19 @@ class PreferencesModel: ObservableObject {
     @AppStorage("settings.distValue") var distValue: Double = 3
     @AppStorage("settings.distUnits") var distUnits: DistanceUnits = .miles
     @AppStorage("settings.regionCode") var regionCode: String?
+
+    @Published var locationPreference: LocationPreference = .init()
+    var location: Coordinate {
+        get {
+            .init(latitude: locationPreference.latitude,
+                  longitude: locationPreference.longitude)
+        }
+        set {
+            locationPreference.latitude = newValue.latitude
+            locationPreference.longitude = newValue.longitude
+        }
+    }
+
     @AppStorage("settings.mapType") var mapType: MapOption = .apple
     @AppStorage("settings.mapDirectionsType")
     var directionsType: MapDirectionsOption = .none
@@ -25,6 +38,11 @@ class PreferencesModel: ObservableObject {
     var localsSort: ObservationSortOption = .byTaxon
     @Published var debugMode: Bool = false
     var deviceToken: Data?
+
+    class LocationPreference: ObservableObject {
+        @AppStorage("settings.location.latitude") var latitude: Double = Coordinate.null.latitude
+        @AppStorage("settings.location.longitude") var longitude: Double = Coordinate.null.longitude
+    }
 }
 
 extension PreferencesModel {
@@ -64,6 +82,7 @@ extension PreferencesModel {
             switch rangeOption {
             case .radius: .radius(distValue, distUnits)
             case .region: .region(regionCode)
+            case .location: .location(location, distValue, distUnits)
             }
         }
         set {
@@ -75,6 +94,11 @@ extension PreferencesModel {
             case let .region(code):
                 rangeOption = .region
                 regionCode = code
+            case let .location(center, distance, units):
+                rangeOption = .location
+                location = center
+                distValue = distance
+                distUnits = units
             }
         }
     }

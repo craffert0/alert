@@ -16,6 +16,8 @@ public extension Coordinate {
         self.init(latitude: info.latitude,
                   longitude: info.longitude)
     }
+
+    static let null = Coordinate(latitude: 1000, longitude: 1000)
 }
 
 public extension Coordinate {

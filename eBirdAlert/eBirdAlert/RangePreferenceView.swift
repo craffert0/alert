@@ -23,11 +23,13 @@ struct RangePreferenceView: View {
                 Picker("Location", selection: $slice.rangeOption) {
                     Text("Search nearby").tag(RangeOption.radius)
                     Text("Search by county").tag(RangeOption.region)
+                    Text("Search somewhere").tag(RangeOption.location)
                 }
             }.padding()
             switch slice.rangeOption {
             case .radius: radiusView
             case .region: regionView
+            case .location: locationView
             }
         }
     }
@@ -54,6 +56,10 @@ struct RangePreferenceView: View {
     private var regionView: some View {
         LocalRegionView(regionService: FixedRegionService.global,
                         slice: slice)
+    }
+
+    private var locationView: some View {
+        Text("Location View")
     }
 }
 

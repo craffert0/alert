@@ -55,6 +55,12 @@ private extension RangeType {
                 Text(circle.radius.formatted(.eBirdFormat))
                 Text(circle.units.rawValue)
             }
+        case let .location(circle):
+            HStack {
+                Text("Within")
+                Text(circle.radius.formatted(.eBirdFormat))
+                Text(circle.units.rawValue)
+            }
         }
     }
 }
