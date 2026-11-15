@@ -15,6 +15,10 @@ public extension Coordinate {
         CLLocationCoordinate2DMake(latitude, longitude)
     }
 
+    var latLongString: String {
+        "\(latitude.view("N", "S"))\n\(longitude.view("E", "W"))"
+    }
+
     var prettyString: String {
         "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
     }

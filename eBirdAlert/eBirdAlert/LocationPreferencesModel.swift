@@ -10,12 +10,12 @@ import SwiftUI
 @MainActor
 final class LocationPreferencesModel {
     var position: MapCameraPosition = .automatic
+    var moving: Bool = false
 
     private var poiService: PointOfInterestService?
     private var slice: RangePreferenceSlice
     private var foundLocationName: String?
     private var everPositionedByUser = false
-    private var moving: Bool = false
     private var userCenter: CLLocationCoordinate2D?
     private var userRadius: Double?
 
@@ -38,7 +38,11 @@ final class LocationPreferencesModel {
     }
 
     var locationName: String {
-        foundLocationName ?? slice.location.prettyString
+        foundLocationName ?? Coordinate(from: center).prettyString
+    }
+
+    var centerString: String {
+        Coordinate(from: center).latLongString
     }
 
     var annotationColor: Color {

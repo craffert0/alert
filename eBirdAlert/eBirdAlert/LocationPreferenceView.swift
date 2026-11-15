@@ -29,12 +29,20 @@ struct LocationPreferenceView: View {
 
     private var mapView: some View {
         Map(position: $model.position) {
+            UserAnnotation()
             Annotation("", coordinate: model.center) {
                 Image(systemName: "dot.crosshair")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 25, height: 25)
                     .foregroundColor(model.annotationColor)
+            }
+            if model.moving {
+                Annotation("", coordinate: model.center, anchor: .top) {
+                    Text(model.centerString)
+                        .font(.footnote)
+                        .foregroundColor(model.annotationColor)
+                }
             }
             MapCircle(center: model.center, radius: model.radius)
                 .foregroundStyle(.clear)
