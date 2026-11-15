@@ -9,7 +9,20 @@ struct LocationPreferenceView: View {
     @Environment(LocationService.self) var locationService
     @Environment(\.poiService) private var poiService
     @State var slice: RangePreferenceSlice
+    @State private var position: MapCameraPosition = .automatic
     @State private var locationName: String? = nil
+    @State private var everPositionedByUser = false
+    @State private var moving: Bool = false
+    @State private var userCenter: CLLocationCoordinate2D?
+    @State private var userRadius: Double?
+
+    private var center: CLLocationCoordinate2D {
+        userCenter ?? slice.location.location
+    }
+
+    private var radius: Double {
+        userRadius ?? 1000 * slice.distUnits.asKilometers(slice.distValue)
+    }
 
     var body: some View {
         VStack {
@@ -30,24 +43,59 @@ struct LocationPreferenceView: View {
     }
 
     private var mapView: some View {
-        Map {
-            Annotation("", coordinate: slice.location.location) {
+        Map(position: $position) {
+            Annotation("", coordinate: center) {
                 Image(systemName: "dot.crosshair")
                     .resizable()
                     .scaledToFit()
                     .frame(width: 25, height: 25)
                     .foregroundColor(annotationColor)
             }
-            MapCircle(center: slice.location.location,
-                      radius: 1000 * slice.distUnits.asKilometers(slice.distValue))
+            MapCircle(center: center, radius: radius)
                 .foregroundStyle(.clear)
                 .stroke(annotationColor, lineWidth: 5)
         }
+        .mapControls {
+            MapScaleView()
+            MapUserLocationButton()
+        }
+        .onMapCameraChange(frequency: .continuous) { updateContext in
+            updateMoving(updateContext)
+        }
+        .onMapCameraChange(frequency: .onEnd) { updateContext in
+            updateDone(updateContext)
+        }
+    }
+
+    private func updateMoving(_ updateContext: MapCameraUpdateContext) {
+        if position.positionedByUser {
+            everPositionedByUser = true
+        }
+        if everPositionedByUser {
+            locationName = nil
+            userCenter = updateContext.region.center
+            userRadius = 0.4 * width(updateContext: updateContext)
+        }
+        moving = true
+    }
+
+    private func updateDone(_ updateContext: MapCameraUpdateContext) {
+        if everPositionedByUser, moving {
+            slice.location = .init(from: updateContext.region.center)
+            slice.distValue = slice.distUnits.fromKilometers(0.4 * width(updateContext: updateContext) / 1000)
+            Task { @MainActor in
+                do {
+                    locationName = try await poiService.getBestName(coordinate: slice.location)
+                } catch {}
+            }
+        }
+        moving = false
+        userCenter = nil
+        userRadius = nil
     }
 
     private var annotationColor: Color {
-        // moving ? .secondary : .primary
-        .primary
+        moving ? .secondary : .primary
     }
 
     private func fixupProperties() async {
@@ -62,6 +110,12 @@ struct LocationPreferenceView: View {
             locationName = try await poiService.getBestName(coordinate: slice.location)
         } catch {}
     }
+}
+
+private func width(updateContext: MapCameraUpdateContext) -> Double {
+    let width = updateContext.region.width
+    let height = updateContext.region.height
+    return height == 0.0 ? width : min(width, height)
 }
 
 #Preview("nearby") {

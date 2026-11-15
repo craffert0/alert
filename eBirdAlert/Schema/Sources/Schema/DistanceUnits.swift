@@ -18,6 +18,13 @@ public enum DistanceUnits: String {
         case .kilometers: value
         }
     }
+
+    public func fromKilometers(_ value: Double) -> Double {
+        switch self {
+        case .miles: value / 1.61
+        case .kilometers: value
+        }
+    }
 }
 
 extension DistanceUnits: Codable, Sendable {}
