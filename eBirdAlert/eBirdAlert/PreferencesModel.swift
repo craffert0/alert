@@ -40,8 +40,8 @@ class PreferencesModel: ObservableObject {
     var deviceToken: Data?
 
     class LocationPreference: ObservableObject {
-        @AppStorage("settings.location.latitude") var latitude: Double = Coordinate.null.latitude
-        @AppStorage("settings.location.longitude") var longitude: Double = Coordinate.null.longitude
+        @AppStorage("settings.location.latitude") var latitude: Double = 0
+        @AppStorage("settings.location.longitude") var longitude: Double = 0
     }
 }
 

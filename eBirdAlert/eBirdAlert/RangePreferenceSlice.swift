@@ -38,3 +38,19 @@ extension RangePreferenceSlice {
         model.location = location
     }
 }
+
+extension RangePreferenceSlice {
+    convenience init(rangeOption: RangeOption = .radius,
+                     distValue: Double = 0.0,
+                     distUnits: DistanceUnits = .miles,
+                     regionCode: String? = nil,
+                     location: Coordinate = .init(latitude: 0, longitude: 0))
+    {
+        self.init(from: PreferencesModel.global)
+        self.rangeOption = rangeOption
+        self.distValue = distValue
+        self.distUnits = distUnits
+        self.regionCode = regionCode
+        self.location = location
+    }
+}

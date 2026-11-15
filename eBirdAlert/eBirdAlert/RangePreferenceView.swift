@@ -59,7 +59,7 @@ struct RangePreferenceView: View {
     }
 
     private var locationView: some View {
-        Text("Location View")
+        LocationPreferenceView(slice: slice)
     }
 }
 

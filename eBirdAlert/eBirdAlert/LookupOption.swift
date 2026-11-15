@@ -66,10 +66,11 @@ extension LookupOption {
             } else {
                 nil
             }
-        case let .location(_, distance, units):
+        case let .location(center, distance, units):
             if distance < .maxNotableDistance {
-                .init(range: .radius(min(2 * distance, .maxNotableDistance),
-                                     units),
+                .init(range: .location(center,
+                                       min(2 * distance, .maxNotableDistance),
+                                       units),
                       daysBack: daysBack)
             } else {
                 nil

@@ -16,7 +16,7 @@ public extension Coordinate {
     }
 
     var prettyString: String {
-        "\(latitude.view("N", "S")),\(longitude.view("E", "W"))"
+        "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
     }
 
     func bestName() async throws -> String? {
