@@ -15,30 +15,17 @@ public extension Coordinate {
         CLLocationCoordinate2DMake(latitude, longitude)
     }
 
-    var latLongString: String {
-        "\(latitude.view("N", "S"))\n\(longitude.view("E", "W"))"
+    var cllocation: CLLocation {
+        .init(latitude: latitude, longitude: longitude)
     }
 
-    var prettyString: String {
-        "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
+    func isNear(_ other: Coordinate) -> Bool {
+        cllocation.distance(from: other.cllocation) < 100
     }
 }
 
 public extension [Coordinate] {
     var locations: [CLLocationCoordinate2D] {
         map(\.location)
-    }
-}
-
-private extension CLLocationDegrees {
-    func view(_ positive: String, _ negative: String) -> String {
-        let v = abs(self)
-        let degrees = Int(v)
-        let minutes = Int(v * 60) % 60
-        let seconds = Int(v * 60 * 60) % 60
-        let decimal = Int(v * 60 * 60 * 10) % 10
-        return String(format: "%lld°%02lld\"%02lld.%lld'%@",
-                      degrees, minutes, seconds, decimal,
-                      self < 0 ? negative : positive)
     }
 }
