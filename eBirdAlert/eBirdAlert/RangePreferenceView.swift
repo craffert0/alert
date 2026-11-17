@@ -71,6 +71,7 @@ struct RangePreferenceView: View {
         .mapControls {
             MapScaleView()
             MapUserLocationButton()
+            MapCompass()
         }
         .onMapCameraChange(frequency: .continuous) { updateContext in
             model.updateMoving(updateContext)
