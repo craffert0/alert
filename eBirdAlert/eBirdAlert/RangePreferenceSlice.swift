@@ -40,6 +40,7 @@ extension RangePreferenceSlice {
 }
 
 extension RangePreferenceSlice {
+    // periphery:ignore - used in #Preview
     convenience init(rangeOption: RangeOption = .radius,
                      distValue: Double = 0.0,
                      distUnits: DistanceUnits = .miles,

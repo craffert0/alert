@@ -33,7 +33,7 @@ struct LocationView: View {
         .sheet(isPresented: $showRange) {
             slice.replace(into: PreferencesModel.global)
         } content: {
-            RangePreference2View(model: .init(slice: slice))
+            RangePreferenceView(model: .init(slice: slice))
         }
     }
 

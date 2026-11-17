@@ -1,83 +1,148 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Copyright (C) 2025 Colin Rafferty <colin@rafferty.net>
+// Copyright (C) 2026 Colin Rafferty <colin@rafferty.net>
 
 import MapKit
-import Schema
 import SwiftUI
 
-struct RangePreferenceView: View {
-    @Environment(LocationService.self) var locationService
-    @Environment(\.dismiss) private var dismiss
-    @State var slice: RangePreferenceSlice
+private let kMaxRegions = 384
 
-    init(slice: RangePreferenceSlice) {
-        slice.update(from: PreferencesModel.global)
-        self.slice = slice
-    }
+struct RangePreferenceView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(LocationService.self) var locationService
+    @Environment(\.poiService) private var poiService
+    @State var model: RangePreferenceViewModel
 
     var body: some View {
         VStack {
             HStack {
                 Button("Done") { dismiss() }
-                Spacer()
-                Picker("Location", selection: $slice.rangeOption) {
-                    Text("Search nearby").tag(RangeOption.radius)
-                    Text("Search by county").tag(RangeOption.region)
-                    Text("Search somewhere").tag(RangeOption.location)
-                }
             }.padding()
-            switch slice.rangeOption {
-            case .radius: radiusView
-            case .region: regionView
-            case .location: locationView
+            textView
+            mapView
+        }
+        .task {
+            await model.finishInit(regionService: FixedRegionService.global,
+                                   locationService: locationService,
+                                   poiService: poiService)
+        }
+    }
+
+    @ViewBuilder
+    private var textView: some View {
+        switch model.rangeOption {
+        case .region:
+            if let info = model.regionInfo {
+                info.nameView
+            } else {
+                Text("loading regions...")
+            }
+        case .radius:
+            VStack {
+                Text(model.distanceString)
+                Text("around me")
+            }
+        case .location:
+            VStack {
+                Text(model.distanceString)
+                Text(model.locationName)
             }
         }
     }
 
-    private var radiusView: some View {
-        VStack {
-            DistancePreferencesView(isInForm: false, slice: slice)
-                .padding(.horizontal)
-            if let location = locationService.location {
-                Map {
-                    UserAnnotation()
-                    MapCircle(
-                        center: location.location,
-                        radius: slice.distUnits.asMeters(slice.distValue)
-                    )
-                    .foregroundStyle(.clear)
-                    .stroke(.blue, lineWidth: 5)
+    private var mapView: some View {
+        Map(position: $model.position, selection: $model.regionCode) {
+            UserAnnotation()
+            crosshairView
+            if model.moving {
+                centerStringView
+            }
+            circumferenceView
+
+            if model.regions.count < kMaxRegions {
+                ForEach(model.regions) { info in
+                    info.marker
+                    info.bounds?.box(fancy: model.isSelectedRegion(info))
                 }
-                .mapStyle(.standard(pointsOfInterest: []))
+            } else if let info = model.selectedRegion {
+                info.marker
+                info.bounds?.box()
             }
+        }
+        .mapControls {
+            MapScaleView()
+            MapUserLocationButton()
+        }
+        .onMapCameraChange(frequency: .continuous) { updateContext in
+            model.updateMoving(updateContext)
+        }
+        .onMapCameraChange(frequency: .onEnd) { updateContext in
+            model.updateDone(updateContext)
         }
     }
 
-    private var regionView: some View {
-        LocalRegionView(regionService: FixedRegionService.global,
-                        slice: slice)
+    private var crosshairView: some MapContent {
+        Annotation("", coordinate: model.center) {
+            Image(systemName: "dot.crosshair")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 25, height: 25)
+                .foregroundColor(model.annotationColor)
+        }
     }
 
-    private var locationView: some View {
-        LocationPreferenceView(model: .init(slice: slice))
+    private var centerStringView: some MapContent {
+        Annotation("", coordinate: model.center, anchor: .top) {
+            Text(model.centerString)
+                .font(.footnote)
+                .foregroundColor(model.annotationColor)
+        }
+    }
+
+    private var circumferenceView: some MapContent {
+        MapCircle(center: model.center, radius: model.radius)
+            .foregroundStyle(.clear)
+            .stroke(model.annotationColor, lineWidth: 5)
     }
 }
 
-#Preview("brooklyn") {
-    @Previewable @State var slice = RangePreferenceSlice(
-        from: PreferencesModel.global
-    )
-    @Previewable @State var brooklyn: LocationService =
-        FixedLocationService(latitude: 40.65, longitude: -74)
-    RangePreferenceView(slice: slice)
-        .environment(brooklyn)
-}
-
-#Preview("no location") {
-    @Previewable @State var slice = RangePreferenceSlice(
-        from: PreferencesModel.global
-    )
+#Preview("nearby") {
     @Previewable @State var noLocation = LocationService()
-    RangePreferenceView(slice: slice)
-        .environment(noLocation)
+    VStack {
+        RangePreferenceView(
+            model: .init(slice: .init(rangeOption: .location,
+                                      distValue: 1.3,
+                                      location: .init(latitude: 40.65,
+                                                      longitude: -74)))
+        )
+    }
+    .environment(\.poiService, MockPointOfInterestService())
+    .environment(noLocation)
+}
+
+#Preview("named") {
+    @Previewable @State var noLocation = LocationService()
+    VStack {
+        RangePreferenceView(
+            model: .init(slice: .init(rangeOption: .location,
+                                      distValue: 1.3,
+                                      location: .init(latitude: 40.65,
+                                                      longitude: -74)))
+        )
+    }
+    .environment(\.poiService, MockPointOfInterestService(result: "Smitty's"))
+    .environment(noLocation)
+}
+
+#Preview("null") {
+    @Previewable @State var dublin: LocationService =
+        FixedLocationService(latitude: 53.35, longitude: -6.26)
+
+    VStack {
+        RangePreferenceView(
+            model: .init(slice: .init(rangeOption: .location,
+                                      distValue: 1.3))
+        )
+    }
+    .environment(\.poiService, MockPointOfInterestService())
+    .environment(dublin)
 }

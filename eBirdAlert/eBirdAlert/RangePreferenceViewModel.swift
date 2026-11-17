@@ -23,6 +23,7 @@ final class RangePreferenceViewModel {
     private var userRadius: Double?
 
     init(slice: RangePreferenceSlice) {
+        slice.update(from: PreferencesModel.global)
         self.slice = slice
     }
 
@@ -83,7 +84,7 @@ final class RangePreferenceViewModel {
     }
 
     var radius: Double {
-        userRadius ?? 1000 * slice.distUnits.asKilometers(slice.distValue)
+        userRadius ?? slice.distUnits.asMeters(slice.distValue)
     }
 
     var distanceString: String {
@@ -117,7 +118,7 @@ final class RangePreferenceViewModel {
     }
 
     func isSelectedRegion(_ info: eBirdRegionInfo) -> Bool {
-        info.code == slice.regionCode
+        info.code == slice.regionCode // TODO: && case .region = slice.rangeOption
     }
 
     func updateMoving(_ updateContext: MapCameraUpdateContext) {
