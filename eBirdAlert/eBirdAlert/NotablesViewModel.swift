@@ -63,11 +63,16 @@ final class NotablesViewModel {
 
         if retried {
             preferences.lookupOption = option
-            if !observations.isEmpty,
-               case let .radius(distance, units) = option.range
-            {
-                throw eBirdServiceError.expandedArea(distance: distance,
-                                                     units: units)
+            if !observations.isEmpty {
+                switch option.range {
+                case let .radius(distance, units):
+                    throw eBirdServiceError.expandedArea(distance: distance,
+                                                         units: units)
+                case let .location(_, distance, units):
+                    throw eBirdServiceError.expandedArea(distance: distance,
+                                                         units: units)
+                default: break
+                }
             }
         }
     }
