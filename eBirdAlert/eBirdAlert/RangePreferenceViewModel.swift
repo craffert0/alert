@@ -45,10 +45,11 @@ final class RangePreferenceViewModel {
            let region = await regionService.getInfo(for: regionCode),
            let bounds = region.bounds
         {
-            await updateRegions(
+            regions = await loadRegions(
                 at: region.coordinate,
                 around: .init(latitudeDelta: latitudeDelta(bounds.maxY - bounds.minY),
-                              longitudeDelta: longitudeDelta(bounds.maxX - bounds.minX))
+                              longitudeDelta: longitudeDelta(bounds.maxX - bounds.minX)),
+                with: regionCode
             )
         }
 
@@ -162,24 +163,27 @@ final class RangePreferenceViewModel {
     }
 
     private func updateRegions(_ context: MapCameraUpdateContext) async {
-        await updateRegions(
+        regions = await loadRegions(
             at: .init(from: context.region.center),
-            around: .init(from: context.region.span)
+            around: .init(from: context.region.span),
+            with: slice.regionCode
         )
     }
 
-    private func updateRegions(at location: Coordinate,
-                               around span: CoordinateSpan) async
+    @concurrent
+    private func loadRegions(at location: Coordinate,
+                             around span: CoordinateSpan,
+                             with regionCode: String?) async -> [eBirdRegionInfo]
     {
         let regions =
             await regionService?.getRegions(at: location, around: span) ?? []
-        if let code = slice.regionCode,
+        if let code = regionCode,
            !regions.contains(where: { $0.code == code }),
            let region = await regionService?.getInfo(for: code)
         {
-            self.regions = regions + [region]
+            return regions + [region]
         } else {
-            self.regions = regions
+            return regions
         }
     }
 }
