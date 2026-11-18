@@ -13,10 +13,16 @@ extension eBirdRegionInfo {
     var coordinate: Coordinate {
         Coordinate(latitude: latitude, longitude: longitude)
     }
+
+    @MapContentBuilder
+    func mapContent(fancy: Bool = true) -> some MapContent {
+        marker
+        bounds?.box(fancy: fancy)
+    }
 }
 
 extension eBirdRegionInfo.Bounds {
-    func box(fancy: Bool = true) -> some MapContent {
+    func box(fancy: Bool) -> some MapContent {
         MapPolyline(coordinates: diamond.locations)
             .stroke(fancy ? .primary : .secondary,
                     lineWidth: fancy ? 5 : 2)

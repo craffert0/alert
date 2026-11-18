@@ -58,15 +58,7 @@ struct RangePreferenceView: View {
             }
             circumferenceView
 
-            if model.regions.count < kMaxRegions {
-                ForEach(model.regions) { info in
-                    info.marker
-                    info.bounds?.box(fancy: model.isSelectedRegion(info))
-                }
-            } else if let info = model.selectedRegion {
-                info.marker
-                info.bounds?.box()
-            }
+            regionsView
         }
         .mapStyle(.standard(pointsOfInterest: [])) // too expensive!
         .mapControls {
@@ -104,6 +96,17 @@ struct RangePreferenceView: View {
         MapCircle(center: model.center, radius: model.radius)
             .foregroundStyle(.clear)
             .stroke(model.annotationColor, lineWidth: 5)
+    }
+
+    @MapContentBuilder
+    private var regionsView: some MapContent {
+        if model.regions.count < kMaxRegions {
+            ForEach(model.regions) { info in
+                info.mapContent(fancy: model.isSelectedRegion(info))
+            }
+        } else if let info = model.selectedRegion {
+            info.mapContent()
+        }
     }
 }
 
