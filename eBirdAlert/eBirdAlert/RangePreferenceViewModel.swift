@@ -146,15 +146,17 @@ final class RangePreferenceViewModel {
                 slice.rangeOption = .location
             }
         }
+
+        moving = false
+        userCenter = nil
+        userRadius = nil
+
         if everPositionedByUser {
             Task { @MainActor in
                 await updateRegions(updateContext)
                 await findLocationName()
             }
         }
-        moving = false
-        userCenter = nil
-        userRadius = nil
     }
 
     private func findLocationName() async {

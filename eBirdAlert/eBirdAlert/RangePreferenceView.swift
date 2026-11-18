@@ -68,6 +68,7 @@ struct RangePreferenceView: View {
                 info.bounds?.box()
             }
         }
+        .mapStyle(.standard(pointsOfInterest: [])) // too expensive!
         .mapControls {
             MapScaleView()
             MapUserLocationButton()
