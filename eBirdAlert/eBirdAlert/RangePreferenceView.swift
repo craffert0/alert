@@ -50,7 +50,10 @@ struct RangePreferenceView: View {
     }
 
     private var mapView: some View {
-        Map(position: $model.position, selection: $model.regionCode) {
+        Map(position: $model.position,
+            interactionModes: .pan.union(.zoom),
+            selection: $model.regionCode)
+        {
             UserAnnotation()
             crosshairView
             if model.moving {
@@ -64,7 +67,6 @@ struct RangePreferenceView: View {
         .mapControls {
             MapScaleView()
             MapUserLocationButton()
-            MapCompass()
         }
         .onMapCameraChange(frequency: .continuous) { updateContext in
             model.updateMoving(updateContext)
