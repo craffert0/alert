@@ -81,7 +81,15 @@ final class RangePreferenceViewModel {
     }
 
     var center: CLLocationCoordinate2D {
-        userCenter ?? slice.location.location
+        if let userCenter {
+            userCenter
+        } else if rangeOption == .radius,
+                  let location = locationService?.location
+        {
+            location.location
+        } else {
+            slice.location.location
+        }
     }
 
     var radius: Double {
