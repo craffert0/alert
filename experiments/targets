@@ -12,6 +12,7 @@ import os.path
 import pathlib
 import server
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -196,7 +197,9 @@ class Species:
 def main(args):
     updated = datetime.now().strftime("<p>Updated: %b %-d %-I%p</p>\n")
     taxonomy = load_taxonomy()
-    people = [Person(x) for x in json.load(sys.stdin)["people"]]
+    config = json.load(sys.stdin)
+    people = [Person(x) for x in config["people"]]
+    scp_destination = config["destination"]["scp_destination"]
     server = Server(Cache(args.cachedir))
     nearby = {
         s["speciesCode"] for s in server.birds() if not "exoticCategory" in s
@@ -239,6 +242,7 @@ def main(args):
                     of.write(kTableEnd)
                     of.write("</details>\n")
             of.write(kTrailer)
+        os.system(f"scp {p.output} {scp_destination}")
 
 
 def parse_args():
@@ -248,4 +252,6 @@ def parse_args():
 
 
 if __name__ == "__main__":
-    main(parse_args())
+    with tempfile.TemporaryDirectory() as dirname:
+        os.chdir(dirname)
+        main(parse_args())
