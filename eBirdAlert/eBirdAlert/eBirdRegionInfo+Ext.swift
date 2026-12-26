@@ -15,7 +15,7 @@ extension eBirdRegionInfo {
     }
 
     @MapContentBuilder
-    func mapContent(fancy: Bool = true) -> some MapContent {
+    func mapContent(fancy: Bool) -> some MapContent {
         marker
         bounds?.box(fancy: fancy)
     }

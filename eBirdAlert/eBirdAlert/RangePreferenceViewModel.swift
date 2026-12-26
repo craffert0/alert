@@ -126,10 +126,6 @@ final class RangePreferenceViewModel {
         }
     }
 
-    func isSelectedRegion(_ info: eBirdRegionInfo) -> Bool {
-        info.code == slice.regionCode // TODO: && case .region = slice.rangeOption
-    }
-
     func updateMoving(_ updateContext: MapCameraUpdateContext) {
         if position.positionedByUser {
             everPositionedByUser = true

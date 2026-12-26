@@ -102,12 +102,20 @@ struct RangePreferenceView: View {
 
     @MapContentBuilder
     private var regionsView: some MapContent {
-        if model.regions.count < kMaxRegions {
-            ForEach(model.regions) { info in
-                info.mapContent(fancy: model.isSelectedRegion(info))
+        // Simplifying the code makes it too simple for SwiftUI's layout
+        // manager to realize it needs to have fancy boxes.
+        if let selectedRegion = model.selectedRegion {
+            if model.regions.count < kMaxRegions {
+                ForEach(model.regions) { info in
+                    info.mapContent(fancy: info == selectedRegion)
+                }
+            } else {
+                selectedRegion.mapContent(fancy: true)
             }
-        } else if let info = model.selectedRegion {
-            info.mapContent()
+        } else if model.regions.count < kMaxRegions {
+            ForEach(model.regions) { info in
+                info.mapContent(fancy: false)
+            }
         }
     }
 }
