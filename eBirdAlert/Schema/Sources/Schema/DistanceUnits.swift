@@ -28,3 +28,9 @@ public enum DistanceUnits: String {
 }
 
 extension DistanceUnits: Codable, Sendable {}
+
+extension DistanceUnits: CaseIterable, Identifiable {
+    public var id: Self {
+        self
+    }
+}
