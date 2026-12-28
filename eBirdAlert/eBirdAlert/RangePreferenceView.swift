@@ -80,7 +80,7 @@ struct RangePreferenceView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 25, height: 25)
-                .foregroundColor(model.annotationColor)
+                .foregroundColor(model.circleAnnotationColor)
         }
     }
 
@@ -88,31 +88,29 @@ struct RangePreferenceView: View {
         Annotation("", coordinate: model.center, anchor: .top) {
             Text(model.center.wrappedLatLongString)
                 .font(.footnote)
-                .foregroundColor(model.annotationColor)
+                .foregroundColor(model.circleAnnotationColor)
         }
     }
 
     private var circumferenceView: some MapContent {
         MapCircle(center: model.center, radius: model.radius)
             .foregroundStyle(.clear)
-            .stroke(model.annotationColor, lineWidth: 5)
+            .stroke(model.circleAnnotationColor,
+                    lineWidth: model.circleLineWidth)
     }
 
     @MapContentBuilder
     private var regionsView: some MapContent {
-        // Simplifying the code makes it too simple for SwiftUI's layout
-        // manager to realize it needs to have fancy boxes.
-        if let selectedRegion = model.selectedRegion {
-            if model.regions.count < kMaxRegions {
-                ForEach(model.regions) { info in
-                    info.mapContent(fancy: info == selectedRegion)
-                }
-            } else {
-                selectedRegion.mapContent(fancy: true)
-            }
-        } else if model.regions.count < kMaxRegions {
+        // The selected region is fancy.
+        let selectedRegion = model.selectedRegion
+        selectedRegion?.mapContent(fancy: true)
+
+        // And all the other regions are ugly.
+        if model.regions.count < kMaxRegions {
             ForEach(model.regions) { info in
-                info.mapContent(fancy: false)
+                if info != selectedRegion {
+                    info.mapContent(fancy: false)
+                }
             }
         }
     }

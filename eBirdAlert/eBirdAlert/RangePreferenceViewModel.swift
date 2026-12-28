@@ -104,12 +104,12 @@ final class RangePreferenceViewModel {
         }
     }
 
-    var annotationColor: Color {
-        if case .region = slice.rangeOption {
-            .secondary
-        } else {
-            .primary
-        }
+    var circleAnnotationColor: Color {
+        slice.rangeOption == .region ? .secondary : .primary
+    }
+
+    var circleLineWidth: CGFloat {
+        slice.rangeOption == .region ? 2 : 5
     }
 
     func updateMoving(_ updateContext: MapCameraUpdateContext) {
