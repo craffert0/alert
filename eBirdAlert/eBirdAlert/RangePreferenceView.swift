@@ -9,7 +9,6 @@ private let kMaxRegions = 384
 struct RangePreferenceView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(LocationService.self) var locationService
-    @Environment(\.poiService) private var poiService
     @State var model: RangePreferenceViewModel
 
     var body: some View {
@@ -22,8 +21,7 @@ struct RangePreferenceView: View {
         }
         .task {
             await model.finishInit(regionService: FixedRegionService.global,
-                                   locationService: locationService,
-                                   poiService: poiService)
+                                   locationService: locationService)
         }
     }
 
@@ -130,7 +128,6 @@ struct RangePreferenceView: View {
                                                       longitude: -74)))
         )
     }
-    .environment(\.poiService, MockPointOfInterestService())
     .environment(noLocation)
 }
 
@@ -144,7 +141,6 @@ struct RangePreferenceView: View {
                                                       longitude: -74)))
         )
     }
-    .environment(\.poiService, MockPointOfInterestService(result: "Smitty's"))
     .environment(noLocation)
 }
 
@@ -158,6 +154,5 @@ struct RangePreferenceView: View {
                                       distValue: 1.3))
         )
     }
-    .environment(\.poiService, MockPointOfInterestService())
     .environment(dublin)
 }

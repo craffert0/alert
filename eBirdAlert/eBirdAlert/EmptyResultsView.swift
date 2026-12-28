@@ -6,10 +6,8 @@ import SwiftUI
 
 struct EmptyResultsView: View {
     @Environment(LocationService.self) var locationService
-    @Environment(\.poiService) private var poiService
     @ObservedObject var preferences = PreferencesModel.global
     @State var range: RangeType?
-    @State var locationName: String?
 
     let name: String
 
@@ -54,13 +52,8 @@ struct EmptyResultsView: View {
             daysBack("within " + circle.radius.formatted(.eBirdFormat)
                 + " "
                 + circle.units.rawValue
-                + " of " + (locationName ?? circle.location.prettyString))
+                + " of " + circle.location.prettyString)
             bigText("Consider expanding your range in your Settings.")
-        }
-        .task {
-            do {
-                locationName = try await poiService.getBestName(coordinate: circle.location)
-            } catch {}
         }
     }
 

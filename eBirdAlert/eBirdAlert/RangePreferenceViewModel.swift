@@ -15,9 +15,7 @@ final class RangePreferenceViewModel {
 
     private var slice: RangePreferenceSlice
     private var regionService: any eBirdRegionService?
-    private var poiService: PointOfInterestService?
     private var locationService: LocationService?
-    private var foundLocationName: String?
     private var everPositionedByUser = false
     private var userCenter: CLLocationCoordinate2D?
     private var userRadius: Double?
@@ -28,12 +26,10 @@ final class RangePreferenceViewModel {
     }
 
     func finishInit(regionService: eBirdRegionService,
-                    locationService: LocationService,
-                    poiService: PointOfInterestService) async
+                    locationService: LocationService) async
     {
         self.regionService = regionService
         self.locationService = locationService
-        self.poiService = poiService
         if slice.location.longitude == 0,
            slice.location.latitude == 0,
            let location = locationService.location
@@ -52,8 +48,6 @@ final class RangePreferenceViewModel {
                 with: regionCode
             )
         }
-
-        await findLocationName()
     }
 
     var regionCode: String? {
@@ -103,7 +97,7 @@ final class RangePreferenceViewModel {
     }
 
     var locationName: String {
-        foundLocationName ?? Coordinate(from: center).prettyString
+        Coordinate(from: center).prettyString
     }
 
     var centerString: String {
@@ -131,7 +125,6 @@ final class RangePreferenceViewModel {
             everPositionedByUser = true
         }
         if everPositionedByUser {
-            foundLocationName = nil
             userCenter = updateContext.region.center
             userRadius = 0.4 * updateContext.width
         }
@@ -158,14 +151,8 @@ final class RangePreferenceViewModel {
         if everPositionedByUser {
             Task { @MainActor in
                 await updateRegions(updateContext)
-                await findLocationName()
             }
         }
-    }
-
-    private func findLocationName() async {
-        foundLocationName =
-            try? await poiService?.getBestName(coordinate: slice.location)
     }
 
     private func updateRegions(_ context: MapCameraUpdateContext) async {
