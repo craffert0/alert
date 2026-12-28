@@ -42,7 +42,7 @@ struct RangePreferenceView: View {
         case .location:
             VStack {
                 Text(model.distanceString)
-                Text(model.locationName)
+                Text(model.center.longLatLongString)
             }
         }
     }
@@ -86,7 +86,7 @@ struct RangePreferenceView: View {
 
     private var centerStringView: some MapContent {
         Annotation("", coordinate: model.center, anchor: .top) {
-            Text(model.centerString)
+            Text(model.center.wrappedLatLongString)
                 .font(.footnote)
                 .foregroundColor(model.annotationColor)
         }

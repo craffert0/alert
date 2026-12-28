@@ -96,14 +96,6 @@ final class RangePreferenceViewModel {
             + slice.distUnits.rawValue
     }
 
-    var locationName: String {
-        Coordinate(from: center).prettyString
-    }
-
-    var centerString: String {
-        Coordinate(from: center).latLongString
-    }
-
     var regionInfo: eBirdRegionInfo? {
         if let regionCode = slice.regionCode {
             regions.first(where: { $0.code == regionCode })

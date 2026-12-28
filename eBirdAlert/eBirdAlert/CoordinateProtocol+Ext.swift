@@ -5,11 +5,11 @@ import CoreLocation
 import Schema
 
 extension CoordinateProtocol {
-    var latLongString: String {
+    var wrappedLatLongString: String {
         "\(latitude.view("N", "S"))\n\(longitude.view("E", "W"))"
     }
 
-    var prettyString: String {
+    var longLatLongString: String {
         "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
     }
 }

@@ -52,7 +52,7 @@ struct EmptyResultsView: View {
             daysBack("within " + circle.radius.formatted(.eBirdFormat)
                 + " "
                 + circle.units.rawValue
-                + " of " + circle.location.prettyString)
+                + " of " + circle.location.longLatLongString)
             bigText("Consider expanding your range in your Settings.")
         }
     }
