@@ -38,15 +38,9 @@ final class RangePreferenceViewModel {
         }
         if case .region = slice.rangeOption,
            let regionCode = slice.regionCode,
-           let region = await regionService.getInfo(for: regionCode),
-           let bounds = region.bounds
+           let region = await regionService.getInfo(for: regionCode)
         {
-            regions = await loadRegions(
-                at: region.coordinate,
-                around: .init(latitudeDelta: latitudeDelta(bounds.maxY - bounds.minY),
-                              longitudeDelta: longitudeDelta(bounds.maxX - bounds.minX)),
-                with: regionCode
-            )
+            regions = [region]
         }
     }
 
@@ -171,12 +165,4 @@ final class RangePreferenceViewModel {
             return regions
         }
     }
-}
-
-private func latitudeDelta(_ min: Double = 0.0) -> Double {
-    max(0.4, min)
-}
-
-private func longitudeDelta(_ min: Double = 0.0) -> Double {
-    max(0.3, min)
 }
