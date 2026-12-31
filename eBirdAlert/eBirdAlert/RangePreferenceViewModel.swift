@@ -18,7 +18,7 @@ final class RangePreferenceViewModel {
     private var locationService: LocationService?
     private var everPositionedByUser = false
     private var userCenter: CLLocationCoordinate2D?
-    private var userRadius: Double?
+    private var userRadiusMeters: Double?
 
     init(slice: RangePreferenceSlice) {
         slice.update(from: PreferencesModel.global)
@@ -80,8 +80,8 @@ final class RangePreferenceViewModel {
         }
     }
 
-    var radius: Double {
-        userRadius ?? slice.distUnits.asMeters(slice.distValue)
+    var radiusMeters: Double {
+        userRadiusMeters ?? slice.distUnits.asMeters(slice.distValue)
     }
 
     var distanceString: String {
@@ -112,7 +112,7 @@ final class RangePreferenceViewModel {
         }
         if everPositionedByUser {
             userCenter = updateContext.region.center
-            userRadius = 0.4 * updateContext.width
+            userRadiusMeters = updateContext.restrictedRadiusMeters
         }
         moving = true
     }
@@ -120,7 +120,7 @@ final class RangePreferenceViewModel {
     func updateDone(_ updateContext: MapCameraUpdateContext) {
         if everPositionedByUser, moving {
             slice.location = .init(from: updateContext.region.center)
-            slice.distValue = slice.distUnits.fromMeters(0.4 * updateContext.width)
+            slice.distValue = slice.distUnits.fromMeters(updateContext.restrictedRadiusMeters)
             if case .region = slice.rangeOption {
                 slice.rangeOption = .region
             } else if locationService?.location?.isNear(slice.location) ?? false {
@@ -132,7 +132,7 @@ final class RangePreferenceViewModel {
 
         moving = false
         userCenter = nil
-        userRadius = nil
+        userRadiusMeters = nil
 
         if everPositionedByUser {
             Task { @MainActor in

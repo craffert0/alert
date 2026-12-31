@@ -93,7 +93,7 @@ struct RangePreferenceView: View {
     }
 
     private var circumferenceView: some MapContent {
-        MapCircle(center: model.center, radius: model.radius)
+        MapCircle(center: model.center, radius: model.radiusMeters)
             .foregroundStyle(.clear)
             .stroke(model.circleAnnotationColor,
                     lineWidth: model.circleLineWidth)
