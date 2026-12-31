@@ -64,7 +64,9 @@ struct RangePreferenceView: View {
         .mapStyle(.standard(pointsOfInterest: [])) // too expensive!
         .mapControls {
             MapScaleView()
-            MapUserLocationButton()
+            if model.everPositionedByUser {
+                MapUserLocationButton()
+            }
         }
         .onMapCameraChange(frequency: .continuous) { updateContext in
             model.updateMoving(updateContext)

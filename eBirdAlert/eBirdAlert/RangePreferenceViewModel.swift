@@ -12,11 +12,11 @@ final class RangePreferenceViewModel {
     var position: MapCameraPosition = .automatic
     private(set) var moving: Bool = false
     private(set) var regions: [eBirdRegionInfo] = []
+    private(set) var everPositionedByUser = false
 
     private var slice: RangePreferenceSlice
     private var regionService: any eBirdRegionService?
     private var locationService: LocationService?
-    private var everPositionedByUser = false
     private var userCenter: CLLocationCoordinate2D?
     private var userRadiusMeters: Double?
 
