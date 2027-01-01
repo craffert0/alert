@@ -7,8 +7,8 @@ import Testing
 
 struct StringMarkdownifyTest {
     @Test func allNoConvert() {
-        #expect("".markdownify == nil)
-        #expect("some text".markdownify == nil)
+        #expect("".markdownify == "")
+        #expect("some text".markdownify == "some text")
     }
 
     @Test func singleHref() {

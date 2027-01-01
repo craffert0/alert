@@ -4,16 +4,12 @@
 public extension String {
     nonisolated(unsafe) static var markdownProtocol: StringMarkdownProtocol?
 
-    var markdownify: String? {
+    var markdownify: String {
         var result = self
         result.href()
         result.latlng()
         result.unicodes()
-        if result == self {
-            return nil
-        } else {
-            return result
-        }
+        return result
     }
 
     private mutating func href() {

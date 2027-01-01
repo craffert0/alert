@@ -5,13 +5,9 @@ import Foundation
 
 public extension AttributedString {
     init(eBird text: String) {
-        if let markdown = text.markdownify {
-            do {
-                try self.init(markdown: markdown, options: .eBird)
-            } catch {
-                self.init(stringLiteral: text)
-            }
-        } else {
+        do {
+            try self.init(markdown: text.markdownify, options: .eBird)
+        } catch {
             self.init(stringLiteral: text)
         }
     }
