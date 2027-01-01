@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 Colin Rafferty <colin@rafferty.net>
+
+import MapKit
+import Observation
+import Schema
+import SwiftUI
+
+@Observable
+@MainActor
+final class RangePreferenceViewModel {
+    var position: MapCameraPosition = .automatic
+    private(set) var moving: Bool = false
+    private(set) var regions: [eBirdRegionInfo] = []
+    private(set) var everPositionedByUser = false
+
+    private var slice: RangePreferenceSlice
+    private var regionService: any eBirdRegionService?
+    private var locationService: LocationService?
+    private var userCenter: CLLocationCoordinate2D?
+    private var userRadiusMeters: Double?
+
+    init(slice: RangePreferenceSlice) {
+        slice.update(from: PreferencesModel.global)
+        self.slice = slice
+    }
+
+    func finishInit(regionService: eBirdRegionService,
+                    locationService: LocationService) async
+    {
+        self.regionService = regionService
+        self.locationService = locationService
+        if slice.location.longitude == 0,
+           slice.location.latitude == 0,
+           let location = locationService.location
+        {
+            slice.location = location
+        }
+        if case .region = slice.rangeOption,
+           let regionCode = slice.regionCode,
+           let region = await regionService.getInfo(for: regionCode)
+        {
+            regions = [region]
+        }
+    }
+
+    var regionCode: String? {
+        get {
+            slice.regionCode
+        }
+        set {
+            slice.regionCode = newValue
+            if newValue != nil {
+                slice.rangeOption = .region
+            } else if locationService?.location?.isNear(slice.location) ?? false {
+                slice.rangeOption = .radius
+            } else {
+                slice.rangeOption = .location
+            }
+        }
+    }
+
+    var rangeOption: RangeOption {
+        slice.rangeOption
+    }
+
+    var selectedRegion: eBirdRegionInfo? {
+        regions.first { $0.code == slice.regionCode }
+    }
+
+    var center: CLLocationCoordinate2D {
+        if let userCenter {
+            userCenter
+        } else if rangeOption == .radius,
+                  let location = locationService?.location
+        {
+            location.location
+        } else {
+            slice.location.location
+        }
+    }
+
+    var radiusMeters: Double {
+        userRadiusMeters ?? slice.distUnits.asMeters(slice.distValue)
+    }
+
+    var distanceString: String {
+        slice.distValue.formatted(.eBirdFormat)
+            + " "
+            + slice.distUnits.rawValue
+    }
+
+    var regionInfo: eBirdRegionInfo? {
+        if let regionCode = slice.regionCode {
+            regions.first(where: { $0.code == regionCode })
+        } else {
+            nil
+        }
+    }
+
+    var circleAnnotationColor: Color {
+        slice.rangeOption == .region ? .secondary : .primary
+    }
+
+    var circleLineWidth: CGFloat {
+        slice.rangeOption == .region ? 2 : 5
+    }
+
+    func updateMoving(_ updateContext: MapCameraUpdateContext) {
+        if position.positionedByUser {
+            everPositionedByUser = true
+        }
+        if everPositionedByUser {
+            userCenter = updateContext.region.center
+            userRadiusMeters = updateContext.restrictedRadiusMeters
+        }
+        moving = true
+    }
+
+    func updateDone(_ updateContext: MapCameraUpdateContext) {
+        if everPositionedByUser, moving {
+            slice.location = .init(from: updateContext.region.center)
+            slice.distValue = slice.distUnits.fromMeters(updateContext.restrictedRadiusMeters)
+            if case .region = slice.rangeOption {
+                slice.rangeOption = .region
+            } else if locationService?.location?.isNear(slice.location) ?? false {
+                slice.rangeOption = .radius
+            } else {
+                slice.rangeOption = .location
+            }
+        }
+
+        moving = false
+        userCenter = nil
+        userRadiusMeters = nil
+
+        if everPositionedByUser {
+            Task { @MainActor in
+                await updateRegions(updateContext)
+            }
+        }
+    }
+
+    private func updateRegions(_ context: MapCameraUpdateContext) async {
+        regions = await loadRegions(
+            at: .init(from: context.region.center),
+            around: .init(from: context.region.span),
+            with: slice.regionCode
+        )
+    }
+
+    @concurrent
+    private func loadRegions(at location: Coordinate,
+                             around span: CoordinateSpan,
+                             with regionCode: String?) async -> [eBirdRegionInfo]
+    {
+        let regions =
+            await regionService?.getRegions(at: location, around: span) ?? []
+        if let code = regionCode,
+           !regions.contains(where: { $0.code == code }),
+           let region = await regionService?.getInfo(for: code)
+        {
+            return regions + [region]
+        } else {
+            return regions
+        }
+    }
+}

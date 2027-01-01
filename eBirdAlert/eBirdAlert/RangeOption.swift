@@ -4,6 +4,7 @@
 enum RangeOption: String {
     case radius
     case region
+    case location
 }
 
 extension RangeOption: CaseIterable, Identifiable {

@@ -55,6 +55,12 @@ extension eBirdRegionInfo: Identifiable {
     }
 }
 
+extension eBirdRegionInfo: Equatable {
+    public static func == (lhs: eBirdRegionInfo, rhs: eBirdRegionInfo) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
 public extension eBirdRegionInfo {
     /// Is the location inside this region?
     func contains(location: Coordinate) -> Bool {

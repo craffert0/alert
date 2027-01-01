@@ -17,9 +17,10 @@ struct PreferencesView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Map") {
+                Section("Locale") {
                     mapTypeView
                     directionsTypeView
+                    distUnitsView
                 }
 
                 notificationsView
@@ -40,6 +41,14 @@ struct PreferencesView: View {
     private var directionsTypeView: some View {
         Picker("Directions", selection: preferences.$directionsType) {
             ForEach(MapDirectionsOption.allCases) { option in
+                Text(option.rawValue.capitalized)
+            }
+        }
+    }
+
+    private var distUnitsView: some View {
+        Picker("Distance Units", selection: preferences.$distUnits) {
+            ForEach(DistanceUnits.allCases) { option in
                 Text(option.rawValue.capitalized)
             }
         }

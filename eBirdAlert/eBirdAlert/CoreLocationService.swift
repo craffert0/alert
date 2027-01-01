@@ -20,9 +20,9 @@ extension CoreLocationService: CLLocationManagerDelegate {
         let status = manager.authorizationStatus
         switch status {
         case .authorizedWhenInUse, .authorizedAlways:
-            locationManager.startMonitoringSignificantLocationChanges()
+            locationManager.startUpdatingLocation()
         default:
-            locationManager.stopMonitoringSignificantLocationChanges()
+            locationManager.stopUpdatingLocation()
         }
     }
 

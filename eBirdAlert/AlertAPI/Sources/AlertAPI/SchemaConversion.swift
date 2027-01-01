@@ -50,6 +50,8 @@ public extension RangeType {
             .RegionInfo(info.api)
         case let .radius(circle):
             .Circle(circle.api)
+        case let .location(circle):
+            .Circle(circle.api)
         }
     }
 }

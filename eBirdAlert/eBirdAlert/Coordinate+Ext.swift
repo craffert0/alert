@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Colin Rafferty <colin@rafferty.net>
 
 import CoreLocation
+import MapKit
 import Schema
 
 public extension Coordinate {
@@ -12,6 +13,14 @@ public extension Coordinate {
 
     var location: CLLocationCoordinate2D {
         CLLocationCoordinate2DMake(latitude, longitude)
+    }
+
+    var cllocation: CLLocation {
+        .init(latitude: latitude, longitude: longitude)
+    }
+
+    func isNear(_ other: Coordinate) -> Bool {
+        cllocation.distance(from: other.cllocation) < 100
     }
 }
 

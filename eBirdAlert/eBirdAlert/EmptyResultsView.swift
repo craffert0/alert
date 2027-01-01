@@ -19,6 +19,8 @@ struct EmptyResultsView: View {
                     infoView(info)
                 case let .radius(circle):
                     circleView(circle)
+                case let .location(circle):
+                    locationView(circle)
                 }
             } else {
                 noRegionView
@@ -41,6 +43,16 @@ struct EmptyResultsView: View {
             daysBack("within " + circle.radius.formatted(.eBirdFormat)
                 + " "
                 + circle.units.rawValue)
+            bigText("Consider expanding your range in your Settings.")
+        }
+    }
+
+    private func locationView(_ circle: CircleModel) -> some View {
+        Form {
+            daysBack("within " + circle.radius.formatted(.eBirdFormat)
+                + " "
+                + circle.units.rawValue
+                + " of " + circle.location.longLatLongString)
             bigText("Consider expanding your range in your Settings.")
         }
     }

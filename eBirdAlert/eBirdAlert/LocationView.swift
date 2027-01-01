@@ -33,7 +33,7 @@ struct LocationView: View {
         .sheet(isPresented: $showRange) {
             slice.replace(into: PreferencesModel.global)
         } content: {
-            RangePreferenceView(slice: slice)
+            RangePreferenceView(model: .init(slice: slice))
         }
     }
 
@@ -50,11 +50,9 @@ private extension RangeType {
         case let .region(regionInfo):
             regionInfo.nameView
         case let .radius(circle):
-            HStack {
-                Text("Within")
-                Text(circle.radius.formatted(.eBirdFormat))
-                Text(circle.units.rawValue)
-            }
+            Text("\(circle.radius.formatted(.eBirdFormat)) \(circle.units.rawValue) near me")
+        case let .location(circle):
+            Text("\(circle.radius.formatted(.eBirdFormat)) \(circle.units.rawValue) at \(circle.location.shortLatLongString)")
         }
     }
 }

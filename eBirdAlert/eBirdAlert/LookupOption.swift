@@ -11,6 +11,7 @@ struct LookupOption {
     enum RangeValue {
         case radius(Double, DistanceUnits)
         case region(String?)
+        case location(Coordinate, Double, DistanceUnits)
     }
 }
 
@@ -27,6 +28,7 @@ extension LookupOption {
             return .radius(CircleModel(location: location,
                                        radius: distance,
                                        units: units))
+
         case let .region(regionCode):
             if let regionCode {
                 guard let info = await service.getInfo(for: regionCode) else {
@@ -42,6 +44,11 @@ extension LookupOption {
                 }
                 return .region(region)
             }
+
+        case let .location(center, distance, units):
+            return .location(CircleModel(location: center,
+                                         radius: distance,
+                                         units: units))
         }
     }
 }
@@ -49,6 +56,8 @@ extension LookupOption {
 extension LookupOption {
     var expanded: LookupOption? {
         switch range {
+        case .region:
+            nil
         case let .radius(distance, units):
             if distance < .maxNotableDistance {
                 .init(range: .radius(min(2 * distance, .maxNotableDistance),
@@ -57,8 +66,15 @@ extension LookupOption {
             } else {
                 nil
             }
-        case .region:
-            nil
+        case let .location(center, distance, units):
+            if distance < .maxNotableDistance {
+                .init(range: .location(center,
+                                       min(2 * distance, .maxNotableDistance),
+                                       units),
+                      daysBack: daysBack)
+            } else {
+                nil
+            }
         }
     }
 }

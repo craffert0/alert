@@ -1,3 +1,9 @@
+## Search Somewhere
+
+- Better name than "Search Somewhere"
+- Better name in MergedView
+- Popup for expanded region (we know it happened).
+
 # Done
 
 ## Proper timeZone

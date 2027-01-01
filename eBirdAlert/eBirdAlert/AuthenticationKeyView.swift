@@ -21,8 +21,7 @@ struct AuthenticationKeyView: View {
                 Label("eBird Authentication Key", systemImage: "key")
 
                 Text(try! AttributedString(
-                    markdown:
-                    "To more consistently use this application, you may " +
+                    markdown: "To more consistently use this application, you may " +
                         "[request an Authentication Key]" +
                         "(https://ebird.org/api/keygen) from eBird.org " +
                         "and enter that key in the field below."
