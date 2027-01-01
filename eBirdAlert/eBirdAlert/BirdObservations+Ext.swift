@@ -28,8 +28,8 @@ extension BirdObservations: @retroactive ObservationSortable {
     }
 }
 
-extension BirdObservations: Matchable {
-    var matchText: String {
+extension BirdObservations: @retroactive Matchable {
+    public var matchText: String {
         comName
     }
 }

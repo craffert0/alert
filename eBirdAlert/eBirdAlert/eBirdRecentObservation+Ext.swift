@@ -29,8 +29,8 @@ extension eBirdRecentObservation: @retroactive ObservationSortable {
     }
 }
 
-extension eBirdRecentObservation: Matchable {
-    var matchText: String {
+extension eBirdRecentObservation: @retroactive Matchable {
+    public var matchText: String {
         comName
     }
 }

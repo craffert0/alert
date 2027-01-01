@@ -1,5 +1,7 @@
 # Latest
 
+## Search tokens in order
+
 ## Better unicode & markdown
 
 ## LocalRegionView shows around the selected region
