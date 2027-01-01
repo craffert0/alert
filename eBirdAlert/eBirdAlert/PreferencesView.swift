@@ -57,7 +57,7 @@ struct PreferencesView: View {
     private var copyrightView: some View {
         Section("Info") {
             Text(
-                "Copyright © 2025 Colin Rafferty and Marleny Rafferty"
+                "Copyright © 2027 Colin Rafferty and Marleny Rafferty"
             )
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
