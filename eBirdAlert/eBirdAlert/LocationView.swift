@@ -50,10 +50,16 @@ private extension RangeType {
         case let .region(regionInfo):
             regionInfo.nameView
         case let .radius(circle):
-            Text("\(circle.radius.formatted(.eBirdFormat)) \(circle.units.rawValue) near me")
+            Text(circle.radiusString + " of me")
         case let .location(circle):
-            Text("\(circle.radius.formatted(.eBirdFormat)) \(circle.units.rawValue) at \(circle.location.shortLatLongString)")
+            Text(circle.radiusString + " of " + circle.location.shortLatLongString)
         }
+    }
+}
+
+private extension CircleModel {
+    var radiusString: String {
+        radius.formatted(.eBirdFormat) + " " + units.rawValue
     }
 }
 
@@ -63,4 +69,16 @@ private extension RangeType {
     VStack {
         LocationView()
     }.environment(locationService)
+}
+
+#Preview("ranges") {
+    let model = CircleModel(location: .init(latitude: 40.67123,
+                                            longitude: -73.97123),
+                            radius: 2.36,
+                            units: .miles)
+    VStack {
+        RangeType.region(.kings).view
+        RangeType.radius(model).view
+        RangeType.location(model).view
+    }
 }

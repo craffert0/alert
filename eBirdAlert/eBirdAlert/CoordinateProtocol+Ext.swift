@@ -36,7 +36,7 @@ private extension CLLocationDegrees {
         let degrees = Int(v)
         let minutes = Int(v * 60) % 60
         let seconds = Int(v * 60 * 60) % 60
-        let decimal = Int(v * 60 * 60 * 10) % 10
+        let decimal = Int((v * 60 * 60 * 10).rounded()) % 10
         return String(format: "%lld°%02lld\"%02lld.%lld'%@",
                       degrees, minutes, seconds, decimal,
                       self < 0 ? negative : positive)
@@ -45,10 +45,9 @@ private extension CLLocationDegrees {
     func shortView(_ positive: String, _ negative: String) -> String {
         let v = abs(self)
         let degrees = Int(v)
-        let minutes = Int(v * 60) % 60
-        let decimal = Int(v * 60 * 10) % 10
-        return String(format: "%lld°%02lld.%lld\"%@",
-                      degrees, minutes, decimal,
+        let minutes = Int((v * 60).rounded()) % 60
+        return String(format: "%lld°%02lld\"%@",
+                      degrees, minutes,
                       self < 0 ? negative : positive)
     }
 }
