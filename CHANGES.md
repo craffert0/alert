@@ -1,5 +1,7 @@
 # Latest
 
+## All the better range/region/circle stuff
+
 ## Search tokens in order
 
 ## Better unicode & markdown
