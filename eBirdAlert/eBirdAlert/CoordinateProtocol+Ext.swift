@@ -12,6 +12,10 @@ extension CoordinateProtocol {
     var longLatLongString: String {
         "\(latitude.view("N", "S")), \(longitude.view("E", "W"))"
     }
+
+    var shortLatLongString: String {
+        "\(latitude.shortView("N", "S")),\(longitude.shortView("E", "W"))"
+    }
 }
 
 extension CLLocationCoordinate2D: @retroactive CoordinateProtocol {}
@@ -35,6 +39,16 @@ private extension CLLocationDegrees {
         let decimal = Int(v * 60 * 60 * 10) % 10
         return String(format: "%lld°%02lld\"%02lld.%lld'%@",
                       degrees, minutes, seconds, decimal,
+                      self < 0 ? negative : positive)
+    }
+
+    func shortView(_ positive: String, _ negative: String) -> String {
+        let v = abs(self)
+        let degrees = Int(v)
+        let minutes = Int(v * 60) % 60
+        let decimal = Int(v * 60 * 10) % 10
+        return String(format: "%lld°%02lld.%lld\"%@",
+                      degrees, minutes, decimal,
                       self < 0 ? negative : positive)
     }
 }

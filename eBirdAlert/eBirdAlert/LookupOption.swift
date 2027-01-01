@@ -46,9 +46,9 @@ extension LookupOption {
             }
 
         case let .location(center, distance, units):
-            return .radius(CircleModel(location: center,
-                                       radius: distance,
-                                       units: units))
+            return .location(CircleModel(location: center,
+                                         radius: distance,
+                                         units: units))
         }
     }
 }
