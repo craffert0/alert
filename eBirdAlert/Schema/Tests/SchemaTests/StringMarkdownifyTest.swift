@@ -104,6 +104,7 @@ struct StringMarkdownifyTest {
 
     @Test func unicode() {
         #expect("Getting late &#x1f622;.".markdownify == "Getting late 😢.")
+        #expect("Getting late &#x1f622;.".unicodify == "Getting late 😢.")
     }
 }
 

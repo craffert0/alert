@@ -4,11 +4,16 @@
 public extension String {
     nonisolated(unsafe) static var markdownProtocol: StringMarkdownProtocol?
 
-    var markdownify: String {
+    var unicodify: String {
         var result = self
+        result.unicodes()
+        return result
+    }
+
+    var markdownify: String {
+        var result = unicodify
         result.href()
         result.latlng()
-        result.unicodes()
         return result
     }
 

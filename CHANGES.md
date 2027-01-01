@@ -1,5 +1,7 @@
 # Latest
 
+## Better unicode & markdown
+
 ## LocalRegionView shows around the selected region
 
 ## MapUserLocationButton in LocalRegionView

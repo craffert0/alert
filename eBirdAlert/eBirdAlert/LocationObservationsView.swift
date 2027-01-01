@@ -27,7 +27,7 @@ struct LocationObservationsView: View {
                         eBirdObservationView(e, in: c)
                     } label: {
                         Text(e.obsDt, relativeTo: now)
-                        Text(comments)
+                        Text(comments.unicodify)
                         if observation.hasPhotos {
                             Text("📸")
                         }

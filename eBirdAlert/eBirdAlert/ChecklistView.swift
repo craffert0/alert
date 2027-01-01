@@ -10,7 +10,7 @@ struct ChecklistView: View {
     var body: some View {
         VStack {
             Text(checklist.userDisplayName).font(.largeTitle)
-            Text(checklist.comments ?? "no comment")
+            Text(checklist.comments?.unicodify ?? "no comment")
             ScrollView(.vertical) {
                 LazyVStack {
                     ForEach(checklist.obs) { o in
@@ -36,7 +36,7 @@ struct ChecklistView: View {
                     SafariView(site: .ebird(obs.speciesCode))
                 }
                 if let c = obs.comments {
-                    Text(c)
+                    Text(c.unicodify)
                 }
             }
         }

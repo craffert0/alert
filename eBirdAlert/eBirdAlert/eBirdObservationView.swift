@@ -47,7 +47,7 @@ struct eBirdObservationView: View {
     @ViewBuilder
     private var topCommentsView: some View {
         if let comments = obs?.comments {
-            Text(eBird: comments)
+            Text(eBird: comments.unicodify)
                 .textSelection(.enabled)
                 .padding(.horizontal)
         }
@@ -97,7 +97,7 @@ struct eBirdObservationView: View {
             }.frame(maxWidth: .infinity, alignment: .center)
 
             if let comments = actual.comments {
-                Text(eBird: comments)
+                Text(eBird: comments.unicodify)
                     .textSelection(.enabled)
                     .padding(.horizontal)
             }
@@ -128,7 +128,7 @@ struct eBirdObservationView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
                 if let c = obs.comments {
-                    Text(eBird: c)
+                    Text(eBird: c.unicodify)
                         .textSelection(.enabled)
                         .padding([.horizontal])
                 }
